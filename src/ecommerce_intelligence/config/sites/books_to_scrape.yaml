@@ -1,0 +1,44 @@
+site_name: books_to_scrape
+
+start_url: "https://books.toscrape.com/"
+
+product_card_selector: "article.product_pod"
+
+currency: GBP
+
+request_delay: 1.0
+
+fields:
+
+  product_name:
+    selector: "h3 a"
+    attribute: "title"
+    transform: "text"
+
+  price:
+    selector: ".price_color"
+    attribute: "text"
+    transform: "price"
+
+  availability:
+    selector: ".availability"
+    attribute: "text"
+    transform: "text"
+
+  rating:
+    selector: "p.star-rating"
+    attribute: "class"
+    transform: "star_rating"
+
+  product_url:
+    selector: "h3 a"
+    attribute: "href"
+    transform: "text"
+
+pagination:
+
+  next_selector: "li.next a"
+
+  next_attribute: "href"
+
+  max_pages: 100

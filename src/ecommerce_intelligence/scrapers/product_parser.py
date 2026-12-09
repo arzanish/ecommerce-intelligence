@@ -1,8 +1,16 @@
 from decimal import Decimal
+from dataclasses import dataclass, field
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
 from ecommerce_intelligence.models.product import Product
+from ecommerce_intelligence.models.scrape_result import FailedProductCard
+from ecommerce_intelligence.scrapers.product_parser import parse_product
+
+@dataclass
+class CatalogParseResult:
+    products: list[Product] = field(default_factory=list)
+    failed_cards: list[FailedProductCard] = field(default_factory=list)
 
 def parse_product(card, base_url: str) -> Product:
 
@@ -60,20 +68,30 @@ def parse_product(card, base_url: str) -> Product:
         product_url=product_url,
     )
 
-def parse_catalog(html: str, base_url: str):
+def parse_catalog(html: str, base_url: str) -> CatalogParseResult:
 
     soup = BeautifulSoup(html, "html.parser")
 
-    product_cards = soup.select(
-        "article.product_pod"
-    )
+    cards = soup.select("article.product_pod")
 
-    products = []
+    result = CatalogParseResult()
 
-    for card in product_cards:
+    for index, card in enumerate(cards, start=1):
 
-        product = parse_product(card, base_url)
+        try:
 
-        products.append(product)
+            product = parse_product(card, base_url)
 
-    return products
+            result.products.append(product)
+
+        except Exception as exc:
+
+            result.failed_cards.append(
+                FailedProductCard(
+                    page_url=base_url,
+                    card_index=index,
+                    error=str(exc)
+                )
+            )
+
+    return result

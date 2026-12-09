@@ -1,0 +1,40 @@
+site_name: example_store
+
+start_url: "https://example.com/"
+
+product_card_selector: ".product-card"
+
+currency: GBP
+
+request_delay: 1.0
+
+fields:
+  product_name:
+    selector: ".product-title"
+    attribute: "text"
+    transform: "text"
+
+  price:
+    selector: ".product-price"
+    attribute: "text"
+    transform: "price"
+
+  availability:
+    selector: ".stock-status"
+    attribute: "text"
+    transform: "text"
+
+  rating:
+    selector: ".rating"
+    attribute: "class"
+    transform: "star_rating"
+
+  product_url:
+    selector: "a.product-link"
+    attribute: "href"
+    transform: "text"
+
+pagination:
+  next_selector: "a.next"
+  next_attribute: "href"
+  max_pages: 50
